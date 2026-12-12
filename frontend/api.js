@@ -1,6 +1,9 @@
 // ── API BASE URL ────────────────────────────────────
 // ✅ SAHI - No trailing slash
-const API_BASE_URL = 'https://mongoledger.onrender.com';
+// Local pe chalao (localhost/127.0.0.1) to local backend, warna Render wala live backend
+const API_BASE_URL = ['localhost', '127.0.0.1'].includes(location.hostname)
+  ? 'http://localhost:5000'
+  : 'https://mongoledger.onrender.com';
 
 // ── GET TOKEN ────────────────────────────────────────
 function getToken() {

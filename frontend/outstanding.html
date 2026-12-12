@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#1a1209"/>
+  <link rel="stylesheet" href="app.css">
+  <title>Outstanding - बही खाता</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --ink:#1f1a14; --ink-soft:#5b5246; --line:#e4dccd; --line-soft:#f0eadf;
+      --paper:#ffffff; --desk:#efe9df;
+      --gold:#b07a2a; --gold-deep:#8a5a14; --gold-tint:#fbf4e6;
+      --due:#b42318; --due-tint:#fdf1ef;
+      --adv:#1d7a4c; --adv-tint:#eef8f2;
+    }
+    body { background:var(--desk); color:var(--ink); font-family:'Inter',sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+    /* ── Toolbar (screen only) ─────────────────── */
+    .toolbar { position:sticky; top:0; z-index:10; background:#1a1209; border-bottom:1px solid #5a3e1b; padding:12px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; }
+    .seg { display:flex; border:1.5px solid #5a3e1b; border-radius:8px; overflow:hidden; }
+    .seg button { background:#2a1f0f; border:none; color:#9a8060; padding:9px 14px; font:600 0.82rem 'Inter',sans-serif; cursor:pointer; white-space:nowrap; }
+    .seg button + button { border-left:1.5px solid #5a3e1b; }
+    .seg button.active { background:#c9923f; color:#1a1209; }
+    .tbtn { border-radius:8px; padding:9px 16px; font:600 0.85rem 'Inter',sans-serif; cursor:pointer; border:1.5px solid #5a3e1b; background:transparent; color:#f0dfc0; display:flex; align-items:center; gap:6px; white-space:nowrap; }
+    .tbtn:hover { border-color:#c9923f; color:#e8b96a; }
+    .tbtn.primary { background:#c9923f; border-color:#c9923f; color:#1a1209; }
+    .tbtn.primary:hover { background:#e8b96a; color:#1a1209; }
+    .tbtn svg { width:15px; height:15px; fill:currentColor; }
+
+    /* ── Sheet ─────────────────────────────────── */
+    .sheet { width:210mm; max-width:calc(100% - 32px); margin:20px auto 40px; background:var(--paper); padding:16mm 14mm 14mm; box-shadow:0 6px 30px rgba(60,40,10,0.12); border-radius:4px; }
+
+    .head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:14px; border-bottom:2px solid var(--ink); }
+    .brand-mark { display:flex; gap:12px; align-items:center; }
+    .seal { width:46px; height:46px; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .seal svg { width:22px; height:22px; fill:var(--gold); }
+    .shop { font-size:1.35rem; font-weight:800; letter-spacing:-0.2px; line-height:1.2; }
+    .shop-sub { font-size:0.78rem; color:var(--ink-soft); margin-top:2px; }
+    .doc { text-align:right; }
+    .doc-title { font-size:1.45rem; font-weight:800; color:var(--gold-deep); line-height:1.1; letter-spacing:-0.3px; }
+    .doc-en { font-size:0.7rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--ink-soft); margin-top:3px; font-weight:600; }
+    .doc-date { font-size:0.78rem; color:var(--ink-soft); margin-top:6px; }
+    .gold-rule { height:3px; background:linear-gradient(90deg,var(--gold),#e8c27a 60%,transparent); margin-top:2px; }
+
+    .summary { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:10px; margin:16px 0 18px; }
+    .sum { border:1px solid var(--line); border-radius:8px; padding:11px 14px; }
+    .sum.hero { background:var(--due-tint); border-color:#f3c9c3; }
+    .sum-label { font-size:0.66rem; letter-spacing:1.2px; text-transform:uppercase; color:var(--ink-soft); font-weight:600; }
+    .sum-value { font-size:1.15rem; font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .sum.hero .sum-value { font-size:1.5rem; color:var(--due); }
+    .sum-sub { font-size:0.72rem; color:var(--ink-soft); margin-top:2px; }
+
+    .section-title { display:flex; align-items:baseline; justify-content:space-between; margin:4px 0 8px; }
+    .section-title h3 { font-size:0.95rem; font-weight:700; }
+    .section-title h3 span { font-family:'Tiro Devanagari Hindi',serif; font-weight:400; color:var(--gold-deep); margin-right:6px; font-size:1.05rem; }
+    .section-title small { font-size:0.72rem; color:var(--ink-soft); }
+
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+    thead th { text-align:left; font-size:0.64rem; letter-spacing:1px; text-transform:uppercase; color:var(--ink-soft); font-weight:700; padding:8px 8px; border-bottom:1.5px solid var(--ink); background:var(--gold-tint); }
+    tbody td { padding:7px 8px; border-bottom:1px solid var(--line-soft); vertical-align:middle; }
+    tbody tr:nth-child(even) td { background:#fcfaf6; }
+    tbody tr { break-inside:avoid; page-break-inside:avoid; }
+    .r { text-align:right; }
+    .num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .sno { color:#a39886; width:34px; }
+    .name { font-weight:600; }
+    .muted { color:var(--ink-soft); }
+    .bal { font-weight:800; }
+    .bal.due { color:var(--due); }
+    .bal.adv { color:var(--adv); }
+    .tag { font-size:0.6rem; font-weight:700; padding:1px 5px; border-radius:3px; margin-left:4px; vertical-align:1px; }
+    .tag.dr { color:var(--due); border:1px solid #efb8b0; }
+    .tag.cr { color:var(--adv); border:1px solid #a9dcc0; }
+    .bar { height:3px; background:var(--line-soft); border-radius:2px; margin-top:4px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:linear-gradient(90deg,#e8a29a,var(--due)); border-radius:2px; }
+    .letter td { background:transparent !important; padding:12px 8px 4px; font-weight:800; color:var(--gold-deep); font-size:1rem; border-bottom:1px solid var(--line); }
+    tfoot td { padding:10px 8px; font-weight:800; border-top:1.5px solid var(--ink); background:var(--gold-tint); font-size:0.85rem; }
+    .gap { height:18px; }
+
+    .foot { margin-top:18px; padding-top:10px; border-top:1px solid var(--line); display:flex; justify-content:space-between; font-size:0.68rem; color:#a39886; }
+    .state { text-align:center; padding:80px 20px; color:var(--ink-soft); }
+
+    @media (max-width:700px) {
+      .toolbar { position:static; display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:calc(10px + env(safe-area-inset-top)) 12px 10px; }
+      .toolbar .seg { grid-column:1 / -1; }
+      .toolbar .seg button { flex:1; height:42px; font-size:0.85rem; }
+      .toolbar .tbtn.primary { grid-column:1 / -1; justify-content:center; height:48px; font-size:0.95rem; border-radius:12px; }
+      .sheet { max-width:calc(100% - 20px); padding:18px 14px; margin:10px auto 20px; }
+      .head { flex-direction:column; }
+      .doc { text-align:left; }
+      .summary { grid-template-columns:1fr 1fr; }
+      .sum.hero { grid-column:1 / -1; }
+      .hide-sm { display:none; }
+      table { font-size:0.76rem; }
+    }
+
+    @page { size:A4; margin:12mm 10mm 14mm; }
+    @media print {
+      body { background:#fff; }
+      .toolbar, .bottom-nav { display:none !important; }
+      body.has-bottom-nav { padding-bottom:0 !important; }
+      .sheet { width:auto; max-width:none; margin:0; padding:0; box-shadow:none; border-radius:0; }
+      .hide-sm { display:table-cell !important; }
+      thead { display:table-header-group; }
+      tfoot { display:table-row-group; }
+      .summary { break-inside:avoid; }
+    }
+  </style>
+</head>
+<body class="has-bottom-nav">
+
+  <div class="toolbar">
+    <div class="seg" id="sortSeg">
+      <button class="active" data-sort="amount" onclick="setSort('amount')">Highest first</button>
+      <button data-sort="name" onclick="setSort('name')">Name A → Z</button>
+    </div>
+    <div class="seg" id="scopeSeg">
+      <button class="active" data-scope="due" onclick="setScope('due')">Only due</button>
+      <button data-scope="all" onclick="setScope('all')">Include advance</button>
+    </div>
+    <button class="tbtn primary" onclick="downloadPDF()">
+      <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      Download PDF
+    </button>
+  </div>
+
+  <div class="sheet" id="sheet"><div class="state">Loading...</div></div>
+
+  <nav class="bottom-nav"><div class="bottom-nav-inner">
+    <a href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Customers</a>
+    <a href="daybook.html"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>Day Book</a>
+    <a href="outstanding.html" class="active"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>Outstanding</a>
+  </div></nav>
+
+  <script src="api.js"></script>
+  <script>
+    if (!sessionStorage.getItem('bk_token')) window.location.href = 'index.html';
+
+    const shopName = sessionStorage.getItem('bk_shopName') || 'Shop';
+    let customers = [];
+    let sortBy = 'amount';   // 'amount' | 'name'
+    let scope = 'due';       // 'due' | 'all'
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+    function fmt(n) {
+      return '₹' + Math.abs(Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtDate(d) {
+      if (!d) return '—';
+      const dt = new Date(d);
+      if (isNaN(dt)) return '—';
+      return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    function daysSince(d) {
+      if (!d) return null;
+      const dt = new Date(d); if (isNaN(dt)) return null;
+      return Math.floor((Date.now() - dt) / 86400000);
+    }
+
+    // Same balance rule as customer page: opening + debit − credit
+    function summarize(c) {
+      const entries = c.entries || [];
+      let debit = 0, credit = 0, lastPay = null, lastEntry = null;
+      for (const e of entries) {
+        const amt = Number(e.amount) || 0;
+        const d = e.date ? String(e.date).slice(0, 10) : null;
+        if (e.type === 'debit') debit += amt;
+        else if (e.type === 'credit') { credit += amt; if (d && (!lastPay || d > lastPay)) lastPay = d; }
+        if (d && (!lastEntry || d > lastEntry)) lastEntry = d;
+      }
+      const net = Number(c.openingBalance || 0) + debit - credit;
+      return { id: c.id, name: (c.name || '').trim() || '—', debit, credit, net: Math.abs(net) < 0.005 ? 0 : net, lastPay, lastEntry };
+    }
+
+    function setSort(s) {
+      sortBy = s;
+      document.querySelectorAll('#sortSeg button').forEach(b => b.classList.toggle('active', b.dataset.sort === s));
+      render();
+    }
+    function setScope(s) {
+      scope = s;
+      document.querySelectorAll('#scopeSeg button').forEach(b => b.classList.toggle('active', b.dataset.scope === s));
+      render();
+    }
+
+    function sorted(list) {
+      const byName = (a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+      return list.slice().sort(sortBy === 'name' ? byName : (a, b) => Math.abs(b.net) - Math.abs(a.net) || byName(a, b));
+    }
+
+    function rowsHTML(list, kind, maxAbs) {
+      let html = '', letter = null;
+      list.forEach((c, i) => {
+        if (sortBy === 'name') {
+          const L = (c.name[0] || '#').toUpperCase();
+          if (L !== letter) { letter = L; html += `<tr class="letter"><td colspan="6">${esc(L)}</td></tr>`; }
+        }
+        const pct = maxAbs ? Math.max(2, Math.round(Math.abs(c.net) / maxAbs * 100)) : 0;
+        const ds = daysSince(c.lastPay);
+        const payInfo = c.lastPay
+          ? `${fmtDate(c.lastPay)}${ds !== null && ds > 0 ? `<div class="muted" style="font-size:0.68rem">${ds} days ago</div>` : ''}`
+          : '<span class="muted">Never</span>';
+        html += `<tr>
+          <td class="sno num">${i + 1}</td>
+          <td class="name">${esc(c.name)}${kind === 'due' && sortBy === 'amount' ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}</td>
+          <td class="num hide-sm">${payInfo}</td>
+          <td class="r num hide-sm">${fmt(c.debit)}</td>
+          <td class="r num hide-sm">${fmt(c.credit)}</td>
+          <td class="r num bal ${kind}">${fmt(c.net)}<span class="tag ${kind === 'due' ? 'dr' : 'cr'}">${kind === 'due' ? 'Dr' : 'Cr'}</span></td>
+        </tr>`;
+      });
+      return html;
+    }
+
+    function tableHTML(list, kind) {
+      const total = list.reduce((s, c) => s + Math.abs(c.net), 0);
+      const maxAbs = list.reduce((m, c) => Math.max(m, Math.abs(c.net)), 0);
+      return `<table>
+        <thead><tr>
+          <th>#</th><th>Customer</th>
+          <th class="hide-sm">Last payment</th>
+          <th class="r hide-sm">Total Udhaar</th><th class="r hide-sm">Total Paid</th>
+          <th class="r">${kind === 'due' ? 'Outstanding' : 'Advance'}</th>
+        </tr></thead>
+        <tbody>${rowsHTML(list, kind, maxAbs)}</tbody>
+        <tfoot><tr>
+          <td></td><td>Total (${list.length} customers)</td>
+          <td class="hide-sm"></td><td class="hide-sm"></td><td class="hide-sm"></td>
+          <td class="r num bal ${kind}">${fmt(total)}</td>
+        </tr></tfoot>
+      </table>`;
+    }
+
+    function render() {
+      const all = customers.map(summarize);
+      const due = sorted(all.filter(c => c.net > 0));
+      const adv = sorted(all.filter(c => c.net < 0));
+      const settled = all.filter(c => c.net === 0);
+      const totalDue = due.reduce((s, c) => s + c.net, 0);
+      const totalAdv = adv.reduce((s, c) => s - c.net, 0);
+
+      const now = new Date();
+      const asOn = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) + ', ' +
+                   now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+      let body = `
+        <div class="head">
+          <div class="brand-mark">
+            <div class="seal"><svg viewBox="0 0 24 24"><path d="M4 2h16a1 1 0 011 1v18a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1zm1 2v16h14V4H5zm2 3h10v1.5H7V7zm0 3.5h10V12H7v-1.5zm0 3.5h7v1.5H7V14z"/></svg></div>
+            <div>
+              <div class="shop">${esc(shopName)}</div>
+              <div class="shop-sub">Customer Ledger</div>
+            </div>
+          </div>
+          <div class="doc">
+            <div class="doc-title">Outstanding</div>
+            <div class="doc-en">Statement</div>
+            <div class="doc-date">As on ${esc(asOn)}</div>
+          </div>
+        </div>
+        <div class="gold-rule"></div>
+
+        <div class="summary">
+          <div class="sum hero">
+            <div class="sum-label">Total Outstanding</div>
+            <div class="sum-value">${fmt(totalDue)}</div>
+            <div class="sum-sub">from ${due.length} customers</div>
+          </div>
+          <div class="sum">
+            <div class="sum-label">Advance</div>
+            <div class="sum-value" style="color:var(--adv)">${fmt(totalAdv)}</div>
+            <div class="sum-sub">${adv.length} customers</div>
+          </div>
+          <div class="sum">
+            <div class="sum-label">Settled</div>
+            <div class="sum-value">${settled.length}</div>
+            <div class="sum-sub">of ${all.length} customers</div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h3>Outstanding</h3>
+          <small>${sortBy === 'name' ? 'By name (A → Z)' : 'Highest amount first'}</small>
+        </div>
+        ${due.length ? tableHTML(due, 'due') : '<div class="state" style="padding:30px">Nobody has any dues 🎉</div>'}
+      `;
+
+      if (scope === 'all' && adv.length) {
+        body += `
+          <div class="gap"></div>
+          <div class="section-title">
+            <h3>Advance</h3>
+            <small>These customers have paid extra</small>
+          </div>
+          ${tableHTML(adv, 'adv')}
+        `;
+      }
+
+      body += `<div class="foot"><span>${esc(shopName)} · Outstanding statement</span><span>Generated ${esc(asOn)}</span></div>`;
+      document.getElementById('sheet').innerHTML = body;
+    }
+
+    function downloadPDF() {
+      // PDF ka file name isi title se banta hai
+      const d = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const old = document.title;
+      document.title = `Outstanding - ${shopName} - ${d}`;
+      window.print();
+      setTimeout(() => { document.title = old; }, 1000);
+    }
+
+    async function init() {
+      try {
+        const data = await apiGetData();
+        customers = data.customers || [];
+        render();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('sheet').innerHTML = '<div class="state"><b>Could not load data</b><br>Refresh the page or log in again.</div>';
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

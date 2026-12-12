@@ -1,0 +1,66 @@
+/* ── Shared mobile app shell: bottom nav, bottom sheet, FAB ── */
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; }
+button, a { touch-action: manipulation; }
+
+/* Bottom navigation */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+  background: rgba(26, 18, 9, 0.97);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid #5a3e1b;
+  display: flex; justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav-inner { display: flex; width: 100%; max-width: 640px; }
+.bottom-nav a {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 9px 4px 8px; min-height: 58px;
+  color: #9a8060; text-decoration: none; font-family: 'Inter', sans-serif;
+  font-size: 0.7rem; font-weight: 600; position: relative;
+}
+.bottom-nav a svg { width: 22px; height: 22px; fill: currentColor; }
+.bottom-nav a.active { color: #e8b96a; }
+.bottom-nav a.active::before {
+  content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px;
+  background: #c9923f; border-radius: 0 0 3px 3px;
+}
+.has-bottom-nav { padding-bottom: calc(74px + env(safe-area-inset-bottom)) !important; }
+
+/* Floating action button */
+.fab {
+  position: fixed; right: max(16px, calc(50% - 304px)); bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 140;
+  height: 54px; padding: 0 20px 0 16px; border-radius: 27px; border: none;
+  background: #c9923f; color: #1a1209; font: 700 0.92rem 'Inter', sans-serif;
+  display: flex; align-items: center; gap: 6px; cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.55), 0 0 0 1px rgba(232,185,106,0.4) inset;
+}
+.fab svg { width: 22px; height: 22px; fill: currentColor; }
+.fab:active { transform: scale(0.96); }
+
+/* Bottom sheet */
+.sheet-overlay {
+  position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.6);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.sheet-overlay.open { opacity: 1; pointer-events: auto; }
+.bsheet {
+  width: 100%; max-width: 640px; background: #2a1f0f; border: 1px solid #5a3e1b; border-bottom: none;
+  border-radius: 18px 18px 0 0; padding: 8px 0 calc(12px + env(safe-area-inset-bottom));
+  transform: translateY(100%); transition: transform 0.22s ease-out;
+  max-height: 88vh; overflow-y: auto;
+}
+.sheet-overlay.open .bsheet { transform: translateY(0); }
+.bsheet-grip { width: 40px; height: 4px; border-radius: 2px; background: #5a3e1b; margin: 4px auto 10px; }
+.bsheet-title { padding: 4px 20px 10px; font-family: 'Tiro Devanagari Hindi', serif; font-size: 1.15rem; color: #e8b96a; }
+.bsheet-sub { padding: 0 20px 10px; margin-top: -8px; font-size: 0.8rem; color: #9a8060; }
+.sheet-item {
+  width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+  background: none; border: none; color: #f0dfc0; font: 500 0.98rem 'Inter', sans-serif; text-align: left; cursor: pointer;
+}
+.sheet-item:active { background: rgba(201,146,63,0.1); }
+.sheet-item svg { width: 22px; height: 22px; fill: #c9923f; flex-shrink: 0; }
+.sheet-item.danger, .sheet-item.danger svg { color: #e05555; fill: #e05555; }
+.sheet-item small { display: block; font-size: 0.76rem; color: #9a8060; margin-top: 2px; }
+.sheet-divider { height: 1px; background: #3d2b12; margin: 6px 0; }

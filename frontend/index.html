@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#1a1209"/>
   <title>बही खाता - Login</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Inter:wght@300;400;500;600&display=swap');
@@ -35,6 +36,17 @@
     .btn-primary:active { transform:scale(0.98); }
     .error-msg { background:rgba(224,85,85,0.12); border:1px solid var(--red); border-radius:8px; padding:10px 14px; color:var(--red); font-size:0.85rem; margin-top:14px; display:none; text-align:center; }
     .footer-note { margin-top:28px; display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:0.8rem; }
+    input { font-size:16px; height:50px; }
+    .prefix { height:50px; }
+    @media (max-width:480px) {
+      body { justify-content:flex-start; padding:calc(36px + env(safe-area-inset-top)) 16px 24px; }
+      .logo-wrap { margin-bottom:24px; }
+      .logo-icon { width:68px; height:68px; }
+      .logo-title { font-size:2rem; }
+      .card { padding:26px 20px; border-radius:16px; }
+      .card p { margin-bottom:22px; }
+      .btn-primary { height:52px; border-radius:12px; }
+    }
   </style>
 </head>
 <body>
@@ -48,7 +60,7 @@
 
   <div class="card">
     <h2>Shop Login</h2>
-    <p>Apna phone number aur password darj karein</p>
+    <p>Enter your phone number and password</p>
 
     <div class="field-group">
       <div class="field-label">
@@ -57,9 +69,9 @@
       </div>
       <div class="input-row">
         <div class="prefix">+91</div>
-        <input type="tel" id="phone" placeholder="9876543210" maxlength="10"/>
+        <input type="tel" id="phone" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" maxlength="10"/>
       </div>
-      <div class="hint">10-digit mobile number darj karein</div>
+      <div class="hint">Enter your 10-digit mobile number</div>
     </div>
 
     <div class="field-group">
@@ -71,12 +83,12 @@
     </div>
 
     <button class="btn-primary" onclick="doLogin()">Login &nbsp;→</button>
-    <div class="error-msg" id="errorMsg">❌ Galat phone number ya password. Dobara try karein.</div>
+    <div class="error-msg" id="errorMsg">❌ Wrong phone number or password. Please try again.</div>
   </div>
 
   <div class="footer-note">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--text-muted)"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
-    Aapka data secure hai
+    Your data is secure
   </div>
 
   <script src="api.js"></script>
@@ -96,7 +108,7 @@
       const err = document.getElementById('errorMsg');
 
       if (!phone || !password) {
-        err.textContent = '❌ Phone aur password dono darj karein';
+        err.textContent = '❌ Enter both phone number and password';
         err.style.display = 'block';
         setTimeout(() => err.style.display = 'none', 3000);
         return;

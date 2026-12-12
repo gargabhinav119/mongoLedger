@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#1a1209"/>
   <title>बही खाता - Dashboard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="app.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Inter:wght@300;400;500;600;700&display=swap');
     * { margin:0; padding:0; box-sizing:border-box; }
     :root {
-      --bg:#1a1209; --card:#2a1f0f; --card2:#241a0c; --border:#5a3e1b;
+      --bg:#1a1209; --card:#2a1f0f; --card2:#241a0c; --border:#5a3e1b; --border-soft:#3d2b12;
       --gold:#c9923f; --gold-light:#e8b96a;
       --text:#f0dfc0; --text-muted:#9a8060;
       --red:#e05555; --red-bg:#2d1010;
@@ -16,203 +18,236 @@
       --input-bg:#1f1608;
     }
     body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; }
+    .wrap { max-width:640px; margin:0 auto; }
 
-    .header { background:var(--card); border:1.5px solid var(--border); border-radius:12px; margin:16px; padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-    .header-left { display:flex; align-items:center; gap:14px; }
-    .header-logo { width:44px; height:44px; border:2px solid var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .header-logo svg { width:22px; height:22px; fill:var(--gold); }
-    .header-title { font-family:'Tiro Devanagari Hindi',serif; font-size:1.6rem; color:var(--gold-light); }
-    .header-sub { font-size:0.8rem; color:var(--text-muted); margin-top:1px; }
-    .header-phone { font-size:0.78rem; color:var(--text-muted); display:flex; align-items:center; gap:4px; margin-top:3px; }
-    .header-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    /* Top bar */
+    .topbar { position:sticky; top:0; z-index:50; background:rgba(26,18,9,0.96); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:calc(10px + env(safe-area-inset-top)) 14px 10px; }
+    .topbar-row { display:flex; align-items:center; gap:12px; }
+    .logo { width:40px; height:40px; border:2px solid var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .logo svg { width:19px; height:19px; fill:var(--gold); }
+    .title-block { flex:1; min-width:0; }
+    .app-title { font-family:'Tiro Devanagari Hindi',serif; font-size:1.3rem; color:var(--gold-light); line-height:1.15; }
+    .shop-name { font-size:0.78rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .icon-btn { width:42px; height:42px; border-radius:12px; border:1.5px solid var(--border); background:var(--card); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+    .icon-btn svg { width:20px; height:20px; fill:currentColor; }
 
-    .btn { border-radius:8px; padding:9px 18px; font-size:0.85rem; font-weight:600; cursor:pointer; border:1.5px solid; display:flex; align-items:center; gap:6px; transition:all 0.15s; white-space:nowrap; font-family:'Inter',sans-serif; }
-    .btn-gold { background:var(--gold); color:#1a1209; border-color:var(--gold); }
-    .btn-gold:hover { background:var(--gold-light); }
-    .btn-outline { background:transparent; color:var(--text); border-color:var(--border); }
-    .btn-outline:hover { border-color:var(--gold); color:var(--gold); }
-    .btn-green { background:transparent; color:var(--green); border-color:var(--green); }
-    .btn-green:hover { background:var(--green-bg); }
-    .btn-danger { background:var(--red); color:#fff; border-color:var(--red); }
-    .btn:disabled { opacity:0.5; cursor:not-allowed; pointer-events:none; }
-
-    .toolbar { margin:0 16px 16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-    .search-wrap { flex:1; position:relative; min-width:200px; }
-    .search-wrap svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); fill:var(--text-muted); }
-    .search-wrap input { width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:9px; padding:11px 16px 11px 42px; color:var(--text); font-size:0.9rem; font-family:'Inter',sans-serif; outline:none; transition:border-color 0.2s; }
+    .search-row { display:flex; gap:8px; margin-top:10px; }
+    .search-wrap { flex:1; position:relative; }
+    .search-wrap svg { position:absolute; left:13px; top:50%; transform:translateY(-50%); width:18px; height:18px; fill:var(--text-muted); }
+    .search-wrap input { width:100%; height:44px; background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:0 14px 0 40px; color:var(--text); font-size:16px; font-family:'Inter',sans-serif; outline:none; }
     .search-wrap input:focus { border-color:var(--gold); }
     .search-wrap input::placeholder { color:var(--text-muted); }
 
-    .sort-wrap { position:relative; }
-    .sort-btn { background:var(--card); border:1.5px solid var(--border); border-radius:9px; padding:11px 16px; color:var(--text); font-size:0.85rem; font-family:'Inter',sans-serif; cursor:pointer; display:flex; align-items:center; gap:8px; white-space:nowrap; outline:none; }
-    .sort-btn:hover { border-color:var(--gold); }
-    .sort-dropdown { display:none; position:absolute; right:0; top:calc(100% + 6px); background:var(--card); border:1.5px solid var(--border); border-radius:10px; min-width:220px; z-index:100; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.5); }
-    .sort-dropdown.open { display:block; }
-    .sort-option { padding:11px 16px; font-size:0.88rem; cursor:pointer; color:var(--text); display:flex; align-items:center; justify-content:space-between; transition:background 0.1s; }
-    .sort-option:hover { background:rgba(201,146,63,0.1); }
-    .sort-option.active { color:var(--gold-light); }
+    /* Summary */
+    .summary { margin:6px 14px 12px; background:linear-gradient(135deg,#2e2110,#21180b); border:1.5px solid var(--border); border-radius:16px; padding:14px 16px; display:grid; grid-template-columns:1.4fr 1fr; gap:10px 14px; }
+    .sum-label { font-size:0.68rem; letter-spacing:0.8px; text-transform:uppercase; color:var(--text-muted); font-weight:600; }
+    .sum-big { font-size:1.55rem; font-weight:700; color:var(--red); font-variant-numeric:tabular-nums; margin-top:2px; white-space:nowrap; }
+    .sum-small { font-size:1.05rem; font-weight:700; color:var(--green); font-variant-numeric:tabular-nums; margin-top:4px; white-space:nowrap; }
+    .sum-sub { font-size:0.74rem; color:var(--text-muted); margin-top:2px; }
+    .sum-right { text-align:right; }
 
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; padding:0 16px 24px; }
+    .list-head { display:flex; align-items:center; justify-content:space-between; padding:0 16px 8px; }
+    .list-count { font-size:0.8rem; color:var(--text-muted); }
+    .sort-chip { display:flex; align-items:center; gap:6px; background:none; border:none; color:var(--gold-light); font:600 0.8rem 'Inter',sans-serif; cursor:pointer; padding:6px 0; }
+    .sort-chip svg { width:16px; height:16px; fill:currentColor; }
 
-    .customer-card { background:var(--card2); border:1.5px solid var(--border); border-radius:12px; padding:20px; cursor:pointer; transition:border-color 0.2s,transform 0.15s; position:relative; overflow:hidden; }
-    .customer-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--red); border-radius:3px 0 0 3px; }
-    .customer-card.credit::before { background:var(--green); }
-    .customer-card.settled::before { background:var(--gold); }
-    .customer-card:hover { border-color:var(--gold); transform:translateY(-2px); }
+    /* Customer list */
+    .list { margin:0 10px; background:var(--card2); border:1.5px solid var(--border); border-radius:16px; overflow:hidden; }
+    .row { display:flex; align-items:center; gap:12px; padding:12px 6px 12px 12px; border-bottom:1px solid var(--border-soft); cursor:pointer; }
+    .row:last-child { border-bottom:none; }
+    .row:active { background:rgba(201,146,63,0.08); }
+    .avatar { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1rem; flex-shrink:0; background:var(--red-bg); color:var(--red); border:1.5px solid rgba(224,85,85,0.35); text-transform:uppercase; }
+    .avatar.cr { background:var(--green-bg); color:var(--green); border-color:rgba(76,175,125,0.35); }
+    .avatar.zero { background:rgba(201,146,63,0.1); color:var(--gold); border-color:rgba(201,146,63,0.35); }
+    .row-main { flex:1; min-width:0; }
+    .row-name { font-size:0.98rem; font-weight:600; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; }
+    .row-meta { font-size:0.75rem; color:var(--text-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .row-amt { text-align:right; flex-shrink:0; }
+    .amt { font-size:1rem; font-weight:700; color:var(--red); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .amt.cr { color:var(--green); }
+    .amt.zero { color:var(--gold-light); }
+    .amt-tag { font-size:0.66rem; font-weight:700; color:var(--text-muted); margin-top:2px; letter-spacing:0.5px; }
+    .row-more { width:36px; height:44px; border:none; background:none; color:var(--text-muted); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; border-radius:10px; }
+    .row-more svg { width:20px; height:20px; fill:currentColor; }
+    .row-more:active { background:rgba(201,146,63,0.12); }
 
-    .card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:6px; }
-    .customer-name { font-size:1.05rem; font-weight:700; color:var(--text); line-height:1.3; word-wrap:break-word; }
-    .trend-icon svg { width:18px; height:18px; fill:var(--red); }
-    .last-activity { font-size:0.78rem; color:var(--text-muted); margin-bottom:18px; }
-    .balance-label { font-size:0.7rem; letter-spacing:1px; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase; }
-    .balance-row { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
-    .balance-amount { font-size:1.5rem; font-weight:700; color:var(--red); }
-    .balance-amount.credit { color:var(--green); }
-    .balance-amount.settled { color:var(--gold-light); }
-    .badge { font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:4px; border:1.5px solid; }
-    .badge-dr { color:var(--red); border-color:var(--red); }
-    .badge-cr { color:var(--green); border-color:var(--green); }
-    .badge-settled { color:var(--gold); border-color:var(--gold); }
+    .empty-state { text-align:center; padding:50px 20px; color:var(--text-muted); }
+    .empty-state h3 { font-size:1.05rem; margin-bottom:6px; color:var(--text); }
+    .loading { text-align:center; padding:50px; color:var(--text-muted); font-size:0.9rem; }
 
-    .card-actions { display:flex; gap:8px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:14px; }
-    .card-btn { background:transparent; border:1.5px solid var(--border); border-radius:7px; padding:6px 12px; color:var(--text); font-size:0.78rem; cursor:pointer; display:flex; align-items:center; gap:5px; transition:all 0.15s; font-family:'Inter',sans-serif; }
-    .card-btn:hover { border-color:var(--gold); color:var(--gold); }
-    .card-btn.whatsapp:hover { border-color:#25d366; color:#25d366; background:rgba(37,211,102,0.06); }
-    .card-btn svg { width:13px; height:13px; fill:currentColor; }
-
-    .empty-state { grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--text-muted); }
-    .empty-state svg { width:56px; height:56px; fill:var(--border); margin-bottom:16px; }
-    .empty-state h3 { font-size:1.1rem; margin-bottom:8px; }
-
-    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200; align-items:center; justify-content:center; }
-    .modal-overlay.open { display:flex; }
-    .modal { background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:32px 36px; width:100%; max-width:420px; margin:20px; position:relative; }
-    .modal h3 { font-size:1.25rem; color:var(--gold-light); margin-bottom:22px; font-family:'Tiro Devanagari Hindi',serif; }
-    .modal-close { position:absolute; top:16px; right:18px; background:none; border:none; color:var(--text-muted); font-size:1.3rem; cursor:pointer; }
-    .modal-close:hover { color:var(--text); }
-    .form-label { display:block; font-size:0.85rem; font-weight:600; color:var(--text); margin-bottom:8px; }
-    .form-input { width:100%; background:var(--input-bg); border:1.5px solid var(--border); border-radius:8px; padding:11px 14px; color:var(--text); font-size:0.95rem; font-family:'Inter',sans-serif; outline:none; transition:border-color 0.2s; margin-bottom:20px; }
+    /* Forms inside sheets */
+    .sheet-form { padding:0 20px 6px; }
+    .form-label { display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:8px; }
+    .form-input { width:100%; height:50px; background:var(--input-bg); border:1.5px solid var(--border); border-radius:12px; padding:0 14px; color:var(--text); font-size:16px; font-family:'Inter',sans-serif; outline:none; margin-bottom:16px; }
     .form-input:focus { border-color:var(--gold); }
     .form-input::placeholder { color:var(--text-muted); }
-    .modal-footer { display:flex; justify-content:flex-end; gap:10px; }
-    .confirm-modal { background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:28px 32px; width:100%; max-width:360px; margin:20px; }
-    .confirm-modal h3 { font-size:1.1rem; color:var(--text); margin-bottom:10px; }
-    .confirm-modal p { font-size:0.85rem; color:var(--text-muted); margin-bottom:22px; }
+    .sheet-actions { display:flex; gap:10px; }
+    .btn { flex:1; height:50px; border-radius:12px; font:700 0.95rem 'Inter',sans-serif; cursor:pointer; border:1.5px solid; display:flex; align-items:center; justify-content:center; gap:6px; }
+    .btn-gold { background:var(--gold); color:#1a1209; border-color:var(--gold); }
+    .btn-outline { background:transparent; color:var(--text); border-color:var(--border); }
+    .btn-danger { background:var(--red); color:#fff; border-color:var(--red); }
+    .btn:disabled { opacity:0.5; pointer-events:none; }
+    .confirm-text { padding:0 20px 18px; font-size:0.9rem; color:var(--text-muted); line-height:1.5; }
 
-    .toast { position:fixed; bottom:28px; right:28px; background:var(--card); border:1.5px solid var(--green); border-radius:10px; padding:12px 20px; color:var(--green); font-size:0.88rem; display:flex; align-items:center; gap:8px; z-index:999; transform:translateY(80px); opacity:0; transition:all 0.3s ease; max-width:320px; }
-    .toast.show { transform:translateY(0); opacity:1; }
+    .toast { position:fixed; left:50%; bottom:calc(140px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:var(--card); border:1.5px solid var(--green); border-radius:12px; padding:12px 18px; color:var(--green); font-size:0.88rem; display:flex; align-items:center; gap:8px; z-index:999; opacity:0; transition:all 0.25s ease; width:max-content; max-width:90%; box-shadow:0 8px 24px rgba(0,0,0,0.5); pointer-events:none; }
+    .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
     .toast.error { border-color:var(--red); color:var(--red); }
-
-    .loading { text-align:center; padding:60px; color:var(--text-muted); font-size:0.9rem; grid-column:1/-1; }
-
-    @media (max-width:700px) {
-      .header { padding:12px 16px; }
-      .header-title { font-size:1.2rem; }
-      .header-actions .btn { font-size:0.75rem; padding:6px 12px; }
-      .grid { grid-template-columns:1fr; }
-      .modal { padding:20px; max-width:95%; }
-    }
   </style>
 </head>
-<body>
-
-  <div class="header">
-    <div class="header-left">
-      <div class="header-logo">
-        <svg viewBox="0 0 24 24"><path d="M4 2h16a1 1 0 011 1v18a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1zm1 2v16h14V4H5zm2 3h10v1.5H7V7zm0 3.5h10V12H7v-1.5zm0 3.5h7v1.5H7V14z"/></svg>
+<body class="has-bottom-nav">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 2h16a1 1 0 011 1v18a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1zm1 2v16h14V4H5zm2 3h10v1.5H7V7zm0 3.5h10V12H7v-1.5zm0 3.5h7v1.5H7V14z"/></svg></div>
+        <div class="title-block">
+          <div class="app-title">बही खाता</div>
+          <div class="shop-name" id="shopNameText">Shop</div>
+        </div>
+        <button class="icon-btn" aria-label="Menu" onclick="openSheet('menuSheet')">
+          <svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 100-4 2 2 0 000 4zm0 2a2 2 0 100 4 2 2 0 000-4zm0 6a2 2 0 100 4 2 2 0 000-4z"/></svg>
+        </button>
       </div>
-      <div>
-        <div class="header-title">बही खाता</div>
-        <div class="header-sub">Traditional Shopkeeper's Ledger</div>
-        <div class="header-phone" id="shopNameDisplay">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--text-muted)"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
-          <span id="shopNameText">Shop</span>
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="search" id="searchInput" placeholder="Search customer..." oninput="renderCustomers()" autocomplete="off"/>
         </div>
       </div>
     </div>
-    <div class="header-actions">
-      <button class="btn btn-outline" onclick="window.location.href='daybook.html'">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
-        Day Book
+
+    <div class="summary" id="summary">
+      <div>
+        <div class="sum-label">Total Outstanding</div>
+        <div class="sum-big" id="sumDue">—</div>
+        <div class="sum-sub" id="sumDueN">&nbsp;</div>
+      </div>
+      <div class="sum-right">
+        <div class="sum-label">Advance</div>
+        <div class="sum-small" id="sumAdv">—</div>
+        <div class="sum-sub" id="sumTotal">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="list-head">
+      <div class="list-count" id="listCount"></div>
+      <button class="sort-chip" onclick="openSheet('sortSheet')">
+        <svg viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
+        <span id="sortLabel">Highest outstanding</span>
       </button>
-      <button class="btn btn-outline" onclick="printAllCustomers()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
-        🖨️ Print All
+    </div>
+
+    <div class="list" id="customerGrid"><div class="loading">Loading...</div></div>
+  </div>
+
+  <button class="fab" onclick="openAddCustomer()">
+    <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    Customer
+  </button>
+
+  <nav class="bottom-nav"><div class="bottom-nav-inner">
+    <a href="dashboard.html" class="active"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Customers</a>
+    <a href="daybook.html"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>Day Book</a>
+    <a href="outstanding.html"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>Outstanding</a>
+  </div></nav>
+
+  <!-- Menu sheet -->
+  <div class="sheet-overlay" id="menuSheet" onclick="sheetBgClose(event)">
+    <div class="bsheet">
+      <div class="bsheet-grip"></div>
+      <button class="sheet-item" onclick="closeSheets(); printAllCustomers()">
+        <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm-1-16H6v4h12V3z"/></svg>
+        <div>Print all ledgers<small>Print All</small></div>
       </button>
-      <button class="btn btn-green" onclick="saveBackup()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-        Download Backup
+      <button class="sheet-item" onclick="closeSheets(); saveBackup()">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        <div>Save backup<small>Full data backup on server</small></div>
       </button>
-      <button class="btn btn-gold" onclick="openAddCustomer()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-        Add Customer
-      </button>
-      <button class="btn btn-outline" onclick="doLogout()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-        Logout
+      <div class="sheet-divider"></div>
+      <button class="sheet-item danger" onclick="doLogout()">
+        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        <div>Logout</div>
       </button>
     </div>
   </div>
 
-  <div class="toolbar">
-    <div class="search-wrap">
-      <svg width="16" height="16" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-      <input type="text" id="searchInput" placeholder="Search customers by name..." oninput="renderCustomers()"/>
+  <!-- Sort sheet -->
+  <div class="sheet-overlay" id="sortSheet" onclick="sheetBgClose(event)">
+    <div class="bsheet">
+      <div class="bsheet-grip"></div>
+      <div class="bsheet-title">Sort by</div>
+      <div id="sortOptions"></div>
     </div>
-    <div class="sort-wrap">
-      <button class="sort-btn" onclick="toggleSort()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
-        <span id="sortLabel">Highest Debit (Udhaar)</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+  </div>
+
+  <!-- Customer actions sheet -->
+  <div class="sheet-overlay" id="actionSheet" onclick="sheetBgClose(event)">
+    <div class="bsheet">
+      <div class="bsheet-grip"></div>
+      <div class="bsheet-title" id="actionTitle">—</div>
+      <div class="bsheet-sub" id="actionSub"></div>
+      <button class="sheet-item" onclick="closeSheets(); goTo(actionId)">
+        <svg viewBox="0 0 24 24"><path d="M4 2h16a1 1 0 011 1v18a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1zm1 2v16h14V4H5zm2 3h10v1.5H7V7zm0 3.5h10V12H7v-1.5zm0 3.5h7v1.5H7V14z"/></svg>
+        <div>Open ledger</div>
       </button>
-      <div class="sort-dropdown" id="sortDropdown">
-        <div class="sort-option active" onclick="setSort('highDebit','Highest Debit (Udhaar)',this)">Highest Debit (Udhaar) <span>✓</span></div>
-        <div class="sort-option" onclick="setSort('lowDebit','Lowest Debit',this)">Lowest Debit</div>
-        <div class="sort-option" onclick="setSort('oldestPending','Pending Payment (Oldest)',this)">Pending Payment (Oldest)</div>
-        <div class="sort-option" onclick="setSort('recentPayment','Recent Payment',this)">Recent Payment</div>
-        <div class="sort-option" onclick="setSort('newest','Newest Customer',this)">Newest Customer</div>
-        <div class="sort-option" onclick="setSort('oldest','Oldest Customer',this)">Oldest Customer</div>
-        <div class="sort-option" onclick="setSort('nameAZ','Name (A-Z)',this)">Name (A-Z)</div>
-        <div class="sort-option" onclick="setSort('nameZA','Name (Z-A)',this)">Name (Z-A)</div>
+      <button class="sheet-item" onclick="closeSheets(); openWA(actionId)">
+        <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.25.69-1.43 1.32-1.98 1.38-.5.06-1.13.08-1.83-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.25.59.84 2.04.91 2.19.07.15.12.32.02.51-.1.2-.15.32-.29.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.29.39-.24.66-.15.27.1 1.72.81 2.01.96.3.15.49.22.56.34.08.13.08.71-.17 1.4z"/></svg>
+        <div>Send balance on WhatsApp</div>
+      </button>
+      <button class="sheet-item" onclick="closeSheets(); openEdit(actionId)">
+        <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+        <div>Rename</div>
+      </button>
+      <div class="sheet-divider"></div>
+      <button class="sheet-item danger" onclick="closeSheets(); askDelete(actionId)">
+        <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        <div>Delete customer</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Add customer -->
+  <div class="sheet-overlay" id="addModal" onclick="sheetBgClose(event)">
+    <div class="bsheet">
+      <div class="bsheet-grip"></div>
+      <div class="bsheet-title">Add new customer</div>
+      <div class="sheet-form">
+        <label class="form-label" for="newCustomerName">Customer name</label>
+        <input class="form-input" type="text" id="newCustomerName" placeholder="e.g. Ramesh ji" autocomplete="off"/>
+        <div class="sheet-actions">
+          <button class="btn btn-outline" onclick="closeAddCustomer()">Cancel</button>
+          <button class="btn btn-gold" id="addSaveBtn" onclick="saveCustomer()">Save</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="grid" id="customerGrid"><div class="loading">Data load ho raha hai...</div></div>
-
-  <!-- MODALS -->
-  <div class="modal-overlay" id="addModal">
-    <div class="modal">
-      <button class="modal-close" onclick="closeAddCustomer()">✕</button>
-      <h3>Add New Customer</h3>
-      <label class="form-label">Customer Name</label>
-      <input class="form-input" type="text" id="newCustomerName" placeholder="Enter customer name"/>
-      <div class="modal-footer">
-        <button class="btn btn-gold" id="addSaveBtn" onclick="saveCustomer()">Save Customer</button>
+  <!-- Edit customer -->
+  <div class="sheet-overlay" id="editModal" onclick="sheetBgClose(event)">
+    <div class="bsheet">
+      <div class="bsheet-grip"></div>
+      <div class="bsheet-title">Rename</div>
+      <div class="sheet-form">
+        <label class="form-label" for="editCustomerName">Customer name</label>
+        <input class="form-input" type="text" id="editCustomerName" autocomplete="off"/>
+        <div class="sheet-actions">
+          <button class="btn btn-outline" onclick="closeEdit()">Cancel</button>
+          <button class="btn btn-gold" id="editSaveBtn" onclick="saveEdit()">Save</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="modal-overlay" id="editModal">
-    <div class="modal">
-      <button class="modal-close" onclick="closeEdit()">✕</button>
-      <h3>Edit Customer</h3>
-      <label class="form-label">Customer Name</label>
-      <input class="form-input" type="text" id="editCustomerName" placeholder="Customer ka naam"/>
-      <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeEdit()">Cancel</button>
-        <button class="btn btn-gold" id="editSaveBtn" onclick="saveEdit()">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="confirmModal">
-    <div class="confirm-modal">
-      <h3>Customer Delete karein?</h3>
-      <p id="confirmText"></p>
-      <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
-        <button class="btn btn-danger" id="deleteConfirmBtn" onclick="confirmDelete()">Delete</button>
+  <!-- Delete confirm -->
+  <div class="sheet-overlay" id="confirmModal" onclick="sheetBgClose(event)">
+    <div class="bsheet">
+      <div class="bsheet-grip"></div>
+      <div class="bsheet-title">Delete customer?</div>
+      <div class="confirm-text" id="confirmText"></div>
+      <div class="sheet-form">
+        <div class="sheet-actions">
+          <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+          <button class="btn btn-danger" id="deleteConfirmBtn" onclick="confirmDelete()">Delete</button>
+        </div>
       </div>
     </div>
   </div>
@@ -227,18 +262,9 @@
     // ── HELPER FUNCTIONS ──────────────────────────────
     function escapeHTML(str) {
       if (!str) return '';
-      return str.replace(/[&<>"]/g, function(m) {
-        if (m === '&') return '&amp;';
-        if (m === '<') return '&lt;';
-        if (m === '>') return '&gt;';
-        if (m === '"') return '&quot;';
-        return m;
-      });
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
     }
-
-    function safeText(str) {
-      return escapeHTML(String(str || ''));
-    }
+    function safeText(str) { return escapeHTML(String(str || '')); }
 
     // ── AUTH CHECK ────────────────────────────────────
     if (!sessionStorage.getItem('bk_token')) {
@@ -246,72 +272,81 @@
     }
 
     const shopName = sessionStorage.getItem('bk_shopName') || 'Shop';
-    document.getElementById('shopNameText').textContent = safeText(shopName);
+    document.getElementById('shopNameText').textContent = shopName;
 
     let appData = { customers: [] };
     let currentSort = 'highDebit';
     let deleteTargetId = null;
     let editTargetId = null;
+    let actionId = null;
+
+    // ── SHEETS ────────────────────────────────────────
+    function openSheet(id) { document.getElementById(id).classList.add('open'); }
+    function closeSheets() { document.querySelectorAll('.sheet-overlay.open').forEach(s => s.classList.remove('open')); }
+    function sheetBgClose(e) {
+      if (e.target !== e.currentTarget) return;
+      const id = e.currentTarget.id;
+      if (id === 'addModal') closeAddCustomer();
+      else if (id === 'editModal') closeEdit();
+      else if (id === 'confirmModal') closeConfirm();
+      else e.currentTarget.classList.remove('open');
+    }
 
     // ── HELPERS ───────────────────────────────────────
     function getBalance(c) {
       const e = c.entries || [];
-      const dr = e.filter(x=>x.type==='debit').reduce((s,x)=>s+x.amount,0);
-      const cr = e.filter(x=>x.type==='credit').reduce((s,x)=>s+x.amount,0);
-      return { debit:dr, credit:cr, net:dr-cr };
+      const dr = e.filter(x=>x.type==='debit').reduce((s,x)=>s+(Number(x.amount)||0),0);
+      const cr = e.filter(x=>x.type==='credit').reduce((s,x)=>s+(Number(x.amount)||0),0);
+      const net = Number(c.openingBalance || 0) + dr - cr;
+      return { debit:dr, credit:cr, net: Math.abs(net) < 0.005 ? 0 : net };
     }
 
     function timeAgo(d) {
-      if (!d) return 'No activity';
-      const days = Math.floor((Date.now() - new Date(d).getTime()) / 86400000);
-      const clamped = Math.max(0, days);
-      if (clamped === 0) return 'Today';
-      if (clamped === 1) return 'Yesterday';
-      if (clamped < 30) return `${clamped} days ago`;
-      if (clamped < 365) return `${Math.floor(clamped/30)} months ago`;
-      return `${Math.floor(clamped/365)} years ago`;
+      if (!d) return 'No entries';
+      const days = Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 86400000));
+      if (days === 0) return 'Today';
+      if (days === 1) return 'Yesterday';
+      if (days < 30) return `${days} days ago`;
+      if (days < 365) { const m = Math.floor(days/30); return `${m} month${m > 1 ? 's' : ''} ago`; }
+      const y = Math.floor(days/365); return `${y} year${y > 1 ? 's' : ''} ago`;
     }
 
     function lastActivity(c) {
       const e = c.entries||[];
       if (!e.length) return null;
-      return e.slice().sort((a,b)=>new Date(b.date)-new Date(a.date))[0].date;
+      return e.reduce((m, x) => (!m || new Date(x.date) > new Date(m)) ? x.date : m, null);
     }
 
-    function fmt(n) { 
-      return '₹' + Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); 
+    function fmt(n) {
+      return '₹' + Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
     }
-
-    function formatDate(d) {
-      if (!d) return '—';
-      try {
-        const dt = new Date(d);
-        return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-      } catch (e) {
-        return '—';
-      }
+    function fmt0(n) {
+      return '₹' + Math.round(Math.abs(n)).toLocaleString('en-IN');
     }
 
     // ── SORT ──────────────────────────────────────────
-    function toggleSort() { 
-      document.getElementById('sortDropdown').classList.toggle('open'); 
+    const SORTS = [
+      ['highDebit', 'Highest outstanding'],
+      ['lowDebit', 'Lowest outstanding'],
+      ['oldestPending', 'Oldest activity'],
+      ['recentPayment', 'Recent activity'],
+      ['nameAZ', 'Name A → Z'],
+      ['nameZA', 'Name Z → A'],
+      ['newest', 'Newest customers'],
+      ['oldest', 'Oldest customers'],
+    ];
+    function renderSortOptions() {
+      document.getElementById('sortOptions').innerHTML = SORTS.map(([k, label]) => `
+        <button class="sheet-item" onclick="setSort('${k}')">
+          <svg viewBox="0 0 24 24" style="${k === currentSort ? '' : 'opacity:0'}"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          <div style="${k === currentSort ? 'color:var(--gold-light);font-weight:600' : ''}">${label}</div>
+        </button>`).join('');
     }
-    document.addEventListener('click', e => { 
-      if (!e.target.closest('.sort-wrap')) {
-        document.getElementById('sortDropdown').classList.remove('open');
-      }
-    });
-
-    function setSort(key, label, el) {
+    function setSort(key) {
       currentSort = key;
-      document.getElementById('sortLabel').textContent = label;
-      document.querySelectorAll('.sort-option').forEach(o => { 
-        o.classList.remove('active'); 
-        o.innerHTML = o.innerHTML.replace(' <span>✓</span>',''); 
-      });
-      el.classList.add('active'); 
-      el.innerHTML += ' <span>✓</span>';
-      document.getElementById('sortDropdown').classList.remove('open');
+      document.getElementById('sortLabel').textContent = SORTS.find(s => s[0] === key)[1];
+      renderSortOptions();
+      closeSheets();
       renderCustomers();
     }
 
@@ -330,54 +365,71 @@
       }
     }
 
-    // ── RENDER (SECURE) ──────────────────────────────
+    // ── SUMMARY ───────────────────────────────────────
+    function renderSummary() {
+      let due = 0, dueN = 0, adv = 0;
+      for (const c of appData.customers) {
+        const n = getBalance(c).net;
+        if (n > 0) { due += n; dueN++; } else if (n < 0) adv -= n;
+      }
+      document.getElementById('sumDue').textContent = fmt0(due);
+      document.getElementById('sumDueN').textContent = `${dueN} customers`;
+      document.getElementById('sumAdv').textContent = fmt0(adv);
+      document.getElementById('sumTotal').textContent = `${appData.customers.length} customers total`;
+    }
+
+    // ── RENDER ───────────────────────────────────────
     function renderCustomers() {
+      renderSummary();
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      let list = appData.customers.filter(c => {
-        return c.name && c.name.toLowerCase().includes(q);
-      });
+      let list = appData.customers.filter(c => c.name && c.name.toLowerCase().includes(q));
       list = sortList(list);
       const grid = document.getElementById('customerGrid');
+      document.getElementById('listCount').textContent = q ? `${list.length} found` : `${list.length} customers`;
 
       if (!list.length) {
-        grid.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M4 2h16a1 1 0 011 1v18a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1zm1 2v16h14V4H5zm2 3h10v1.5H7V7zm0 3.5h10V12H7v-1.5zm0 3.5h7v1.5H7V14z"/></svg><h3>${safeText(q ? 'Koi customer nahi mila' : 'Abhi koi customer nahi hai')}</h3><p>${safeText(q ? 'Alag naam try karein' : '"Add Customer" se pehla customer add karein')}</p></div>`;
+        grid.innerHTML = `<div class="empty-state"><h3>${q ? 'No customer found' : 'No customers yet'}</h3><p>${q ? 'Try a different name' : 'Tap "+ Customer" to add your first customer'}</p></div>`;
         return;
       }
 
       grid.innerHTML = list.map(c => {
         const bal = getBalance(c);
-        const la  = lastActivity(c);
-        let cls='', bc='badge-dr', bt='Dr';
-        if (bal.net===0) { cls='settled'; bc='badge-settled'; bt='Settled'; }
-        else if (bal.net<0) { cls='credit'; bc='badge-cr'; bt='Cr'; }
-        const safeName = safeText(c.name);
+        const kind = bal.net > 0 ? '' : bal.net < 0 ? 'cr' : 'zero';
+        const tag = bal.net > 0 ? 'Due' : bal.net < 0 ? 'Advance' : 'Settled';
         const safeId = safeText(c.id);
-        const balanceClass = cls ? ` ${cls}` : '';
-        
+        const n = (c.entries || []).length;
         return `
-        <div class="customer-card${balanceClass}" onclick="goTo('${safeId}')">
-          <div class="card-top">
-            <div class="customer-name">${safeName}</div>
-            <div class="trend-icon"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5z"/></svg></div>
+        <div class="row" onclick="goTo('${safeId}')">
+          <div class="avatar ${kind}">${safeText((c.name || '?').trim()[0] || '?')}</div>
+          <div class="row-main">
+            <div class="row-name">${safeText(c.name)}</div>
+            <div class="row-meta">${safeText(timeAgo(lastActivity(c)))} · ${n} entries</div>
           </div>
-          <div class="last-activity">Last activity: ${safeText(timeAgo(la))}</div>
-          <div class="balance-label">CURRENT BALANCE</div>
-          <div class="balance-row">
-            <div class="balance-amount${balanceClass}">${safeText(fmt(bal.net))}</div>
-            <span class="badge ${bc}">${safeText(bt)}</span>
+          <div class="row-amt">
+            <div class="amt ${kind}">${safeText(fmt(bal.net))}</div>
+            <div class="amt-tag">${tag}</div>
           </div>
-          <div class="card-actions" onclick="event.stopPropagation()">
-            <button class="card-btn" onclick="openEdit('${safeId}')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Edit</button>
-            <button class="card-btn" onclick="askDelete('${safeId}','${safeName.replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>Delete</button>
-            <button class="card-btn whatsapp" onclick="openWA('${safeId}')"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</button>
-          </div>
+          <button class="row-more" aria-label="More" onclick="event.stopPropagation(); openActions('${safeId}')">
+            <svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 100-4 2 2 0 000 4zm0 2a2 2 0 100 4 2 2 0 000-4zm0 6a2 2 0 100 4 2 2 0 000-4z"/></svg>
+          </button>
         </div>`;
       }).join('');
     }
 
+    function openActions(id) {
+      const c = appData.customers.find(x => x.id === id);
+      if (!c) return;
+      actionId = id;
+      const b = getBalance(c);
+      document.getElementById('actionTitle').textContent = c.name;
+      document.getElementById('actionSub').textContent =
+        `${fmt(b.net)} ${b.net > 0 ? 'due' : b.net < 0 ? 'advance' : 'settled'}`;
+      openSheet('actionSheet');
+    }
+
     // ── NAVIGATE ──────────────────────────────────────
-    function goTo(id) { 
-      window.location.href = `customer.html?id=${encodeURIComponent(id)}`; 
+    function goTo(id) {
+      window.location.href = `customer.html?id=${encodeURIComponent(id)}`;
     }
 
     // ── PERSIST ──────────────────────────────────────
@@ -386,7 +438,7 @@
         await apiSaveData(appData);
         return true;
       } catch (e) {
-        showToast("Data save nahi hua! Server error.", true);
+        showToast("Could not save data. Server error.", true);
         return false;
       }
     }
@@ -394,8 +446,8 @@
     // ── ADD CUSTOMER ──────────────────────────────────
     function openAddCustomer() {
       document.getElementById('newCustomerName').value = '';
-      document.getElementById('addModal').classList.add('open');
-      setTimeout(()=>document.getElementById('newCustomerName').focus(),100);
+      openSheet('addModal');
+      setTimeout(()=>document.getElementById('newCustomerName').focus(),250);
     }
     function closeAddCustomer() { document.getElementById('addModal').classList.remove('open'); }
     document.getElementById('newCustomerName').addEventListener('keydown', e => { if(e.key==='Enter') saveCustomer(); });
@@ -403,12 +455,11 @@
     async function saveCustomer() {
       const btn = document.getElementById('addSaveBtn');
       if (btn.disabled) return;
-      const name = document.getElementById('newCustomerName').value.trim();
-      if (!name) { showToast('Naam darj karein',true); return; }
+      const trimmedName = document.getElementById('newCustomerName').value.trim();
+      if (!trimmedName) { showToast('Enter a name',true); return; }
 
-      const trimmedName = name.trim();
       if (appData.customers.some(c => c.name.trim().toLowerCase() === trimmedName.toLowerCase())) {
-        showToast('Ye naam already exist karta hai', true);
+        showToast('This name already exists', true);
         return;
       }
 
@@ -424,7 +475,7 @@
       if (ok) {
         closeAddCustomer();
         renderCustomers();
-        showToast(`"${safeText(trimmedName)}" add ho gaya!`);
+        showToast(`"${trimmedName}" added!`);
       } else {
         appData.customers.pop();
       }
@@ -437,23 +488,20 @@
       if (!c) return;
       editTargetId = id;
       document.getElementById('editCustomerName').value = c.name;
-      document.getElementById('editModal').classList.add('open');
-      setTimeout(()=>document.getElementById('editCustomerName').focus(),100);
+      openSheet('editModal');
+      setTimeout(()=>document.getElementById('editCustomerName').focus(),250);
     }
     function closeEdit() { document.getElementById('editModal').classList.remove('open'); editTargetId=null; }
+    document.getElementById('editCustomerName').addEventListener('keydown', e => { if(e.key==='Enter') saveEdit(); });
 
     async function saveEdit() {
       const btn = document.getElementById('editSaveBtn');
       if (btn.disabled) return;
-      const name = document.getElementById('editCustomerName').value.trim();
-      if (!name) { showToast('Naam darj karein',true); return; }
+      const trimmedName = document.getElementById('editCustomerName').value.trim();
+      if (!trimmedName) { showToast('Enter a name',true); return; }
 
-      const trimmedName = name.trim();
       const existing = appData.customers.find(c => c.id !== editTargetId && c.name.trim().toLowerCase() === trimmedName.toLowerCase());
-      if (existing) {
-        showToast('Ye naam already exist karta hai', true);
-        return;
-      }
+      if (existing) { showToast('This name already exists', true); return; }
 
       btn.disabled = true;
       const idx = appData.customers.findIndex(x=>x.id===editTargetId);
@@ -464,7 +512,7 @@
       if (ok) {
         closeEdit();
         renderCustomers();
-        showToast('Customer update ho gaya!');
+        showToast('Name updated!');
       } else {
         appData.customers[idx].name = oldName;
       }
@@ -472,10 +520,12 @@
     }
 
     // ── DELETE ────────────────────────────────────────
-    function askDelete(id, name) {
+    function askDelete(id) {
+      const c = appData.customers.find(x => x.id === id);
+      if (!c) return;
       deleteTargetId = id;
-      document.getElementById('confirmText').textContent = `"${safeText(name)}" aur uska saara data hamesha ke liye delete ho jayega. Sure hain?`;
-      document.getElementById('confirmModal').classList.add('open');
+      document.getElementById('confirmText').textContent = `"${c.name}" and all ${(c.entries||[]).length} entries will be permanently deleted. Are you sure?`;
+      openSheet('confirmModal');
     }
     function closeConfirm() { document.getElementById('confirmModal').classList.remove('open'); deleteTargetId=null; }
 
@@ -490,7 +540,7 @@
       if (ok) {
         closeConfirm();
         renderCustomers();
-        showToast('Customer delete ho gaya');
+        showToast('Customer deleted');
       } else {
         appData.customers.splice(idx, 0, removed);
       }
@@ -510,13 +560,10 @@
     async function saveBackup() {
       try {
         const res = await apiBackup(appData);
-        if (res && res.filename) {
-          showToast(`✅ Backup saved: ${res.filename}`);
-        } else {
-          showToast('Backup response invalid', true);
-        }
+        if (res && res.filename) showToast(`✅ Backup saved: ${res.filename}`);
+        else showToast('Backup response invalid', true);
       } catch(e) {
-        showToast('Backup save nahi hua!', true);
+        showToast('Backup failed!', true);
       }
     }
 
@@ -530,46 +577,30 @@
     }
 
     // ── TOAST ─────────────────────────────────────────
+    let toastTimer = null;
     function showToast(msg, isError=false) {
       const t = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
       t.className = 'toast'+(isError?' error':'');
       setTimeout(()=>t.classList.add('show'),10);
-      setTimeout(()=>t.classList.remove('show'),3500);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>t.classList.remove('show'),3000);
     }
 
     // ── PRINT ALL ────────────────────────────────────
-function printAllCustomers(){
-
-    if(appData.customers.length===0){
-
-        showToast("Koi customer nahi hai!",true);
-
-        return;
-
+    function printAllCustomers() {
+      if (appData.customers.length === 0) { showToast("No customers!", true); return; }
+      window.open("print-all.html", "_blank");
     }
-
-    window.open("print-all.html","_blank");
-
-}
-    // Close modals on overlay click
-    ['addModal','editModal','confirmModal'].forEach(id=>{
-      document.getElementById(id).addEventListener('click', e=>{
-        if(e.target===e.currentTarget) {
-          if(id==='addModal') closeAddCustomer();
-          else if(id==='editModal') closeEdit();
-          else closeConfirm();
-        }
-      });
-    });
 
     // ── INIT ──────────────────────────────────────────
     async function init() {
+      renderSortOptions();
       try {
         appData = await apiGetData();
         renderCustomers();
       } catch(e) {
-        document.getElementById('customerGrid').innerHTML = '<div class="loading" style="color:var(--red)">❌ Server se connect nahi ho paya. Kya server.js chal raha hai?</div>';
+        document.getElementById('customerGrid').innerHTML = '<div class="loading" style="color:var(--red)">❌ Could not connect to server. Please refresh.</div>';
         console.error('Init error:', e);
       }
     }

@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>बही खाता - Day Book</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#1a1209"/>
+  <title>Day Book - बही खाता</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="app.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Inter:wght@300;400;500;600;700&display=swap');
     * { margin:0; padding:0; box-sizing:border-box; }
     :root {
-      --bg:#1a1209; --card:#2a1f0f; --card2:#241a0c; --border:#5a3e1b;
+      --bg:#1a1209; --card:#2a1f0f; --card2:#241a0c; --border:#5a3e1b; --border-soft:#3d2b12;
       --gold:#c9923f; --gold-light:#e8b96a;
       --text:#f0dfc0; --text-muted:#9a8060;
       --red:#e05555; --red-bg:#2d1010;
@@ -16,161 +18,136 @@
       --input-bg:#1f1608;
     }
     body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; }
+    .wrap { max-width:640px; margin:0 auto; }
 
-    .header { background:var(--card); border:1.5px solid var(--border); border-radius:12px; margin:16px; padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-    .header-left { display:flex; align-items:center; gap:14px; }
-    .header-logo { width:44px; height:44px; border:2px solid var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .header-logo svg { width:22px; height:22px; fill:var(--gold); }
-    .header-title { font-family:'Tiro Devanagari Hindi',serif; font-size:1.6rem; color:var(--gold-light); }
-    .header-sub { font-size:0.8rem; color:var(--text-muted); margin-top:1px; }
-    .header-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .topbar { position:sticky; top:0; z-index:50; background:rgba(26,18,9,0.96); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:calc(10px + env(safe-area-inset-top)) 12px 10px; }
+    .topbar-row { display:flex; align-items:center; gap:10px; }
+    .title-block { flex:1; min-width:0; }
+    .page-title { font-size:1.15rem; font-weight:700; }
+    .page-sub { font-size:0.75rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .icon-btn { width:42px; height:42px; border-radius:12px; border:1.5px solid var(--border); background:var(--card); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; font-size:1.3rem; }
+    .icon-btn svg { width:20px; height:20px; fill:currentColor; }
 
-    .btn { border-radius:8px; padding:9px 18px; font-size:0.85rem; font-weight:600; cursor:pointer; border:1.5px solid; display:flex; align-items:center; gap:6px; transition:all 0.15s; white-space:nowrap; font-family:'Inter',sans-serif; }
-    .btn svg { width:14px; height:14px; fill:currentColor; }
-    .btn-gold { background:var(--gold); color:#1a1209; border-color:var(--gold); }
-    .btn-gold:hover { background:var(--gold-light); }
-    .btn-outline { background:transparent; color:var(--text); border-color:var(--border); }
-    .btn-outline:hover { border-color:var(--gold); color:var(--gold); }
-
-    /* Mode tabs */
-    .tabs { margin:0 16px 14px; display:flex; background:var(--card); border:1.5px solid var(--border); border-radius:10px; padding:4px; gap:4px; }
-    .tab { flex:1; background:transparent; border:none; color:var(--text-muted); padding:10px 12px; border-radius:7px; font-family:'Inter',sans-serif; font-size:0.88rem; font-weight:600; cursor:pointer; transition:all 0.15s; }
-    .tab small { display:block; font-weight:400; font-size:0.72rem; margin-top:2px; opacity:0.85; }
-    .tab:hover { color:var(--text); }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:3px; gap:3px; margin-top:10px; }
+    .tab { background:transparent; border:none; color:var(--text-muted); padding:8px 6px; border-radius:9px; font:700 0.85rem 'Inter',sans-serif; cursor:pointer; }
+    .tab small { display:block; font-weight:500; font-size:0.68rem; margin-top:1px; opacity:0.85; }
     .tab.active { background:var(--gold); color:#1a1209; }
 
-    /* Date controls */
-    .controls { margin:0 16px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-    .date-nav { display:flex; align-items:center; gap:6px; }
-    .icon-btn { background:var(--card); border:1.5px solid var(--border); border-radius:8px; width:40px; height:42px; color:var(--text); cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; }
-    .icon-btn:hover { border-color:var(--gold); color:var(--gold); }
-    .date-input { background:var(--card); border:1.5px solid var(--border); border-radius:8px; padding:10px 12px; color:var(--text); font-size:0.92rem; font-family:'Inter',sans-serif; outline:none; color-scheme:dark; height:42px; }
-    .date-input:focus { border-color:var(--gold); }
-    .search-input { flex:1; min-width:180px; background:var(--card); border:1.5px solid var(--border); border-radius:8px; padding:10px 14px; color:var(--text); font-size:0.9rem; font-family:'Inter',sans-serif; outline:none; height:42px; }
-    .search-input:focus { border-color:var(--gold); }
+    .date-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
+    .date-input { flex:1; min-width:0; height:44px; background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:0 12px; color:var(--text); font-size:16px; font-family:'Inter',sans-serif; outline:none; color-scheme:dark; }
+    .today-btn { height:44px; padding:0 14px; border-radius:12px; border:1.5px solid var(--border); background:var(--card); color:var(--gold-light); font:700 0.85rem 'Inter',sans-serif; cursor:pointer; }
+
+    .chips { display:flex; gap:8px; overflow-x:auto; padding:12px 12px 2px; scrollbar-width:none; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chip { flex-shrink:0; background:var(--card2); border:1.5px solid var(--border); border-radius:20px; padding:7px 12px; font:600 0.78rem 'Inter',sans-serif; color:var(--text); cursor:pointer; }
+    .chip span { color:var(--text-muted); margin-left:4px; font-weight:500; }
+    .chip.active { border-color:var(--gold); color:var(--gold-light); background:rgba(201,146,63,0.12); }
+
+    .day-title { padding:14px 16px 8px; }
+    .day-title h2 { font-size:1.05rem; font-weight:700; }
+    .day-title p { font-size:0.75rem; color:var(--text-muted); margin-top:2px; }
+
+    .summary { margin:0 12px 12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .sum-card { background:var(--card2); border:1.5px solid var(--border); border-radius:14px; padding:12px 14px; min-width:0; }
+    .sum-label { font-size:0.68rem; letter-spacing:0.6px; color:var(--text-muted); text-transform:uppercase; font-weight:600; }
+    .sum-value { font-size:1.1rem; font-weight:700; font-variant-numeric:tabular-nums; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sum-sub { font-size:0.72rem; color:var(--text-muted); margin-top:1px; }
+    .debit { color:var(--red); } .credit { color:var(--green); } .gold { color:var(--gold-light); }
+
+    .filter-row { display:flex; gap:8px; margin:0 12px 10px; }
+    .seg { display:flex; border:1.5px solid var(--border); border-radius:12px; overflow:hidden; flex-shrink:0; }
+    .seg button { background:var(--card); border:none; color:var(--text-muted); padding:0 12px; height:42px; font:600 0.8rem 'Inter',sans-serif; cursor:pointer; }
+    .seg button + button { border-left:1.5px solid var(--border); }
+    .seg button.active { color:var(--gold-light); background:rgba(201,146,63,0.15); }
+    .search-input { flex:1; min-width:0; height:42px; background:var(--card); border:1.5px solid var(--border); border-radius:12px; padding:0 12px; color:var(--text); font-size:16px; font-family:'Inter',sans-serif; outline:none; }
     .search-input::placeholder { color:var(--text-muted); }
-    .type-filter { display:flex; border:1.5px solid var(--border); border-radius:8px; overflow:hidden; height:42px; }
-    .type-filter button { background:var(--card); border:none; color:var(--text-muted); padding:0 14px; font-family:'Inter',sans-serif; font-size:0.82rem; font-weight:600; cursor:pointer; }
-    .type-filter button + button { border-left:1.5px solid var(--border); }
-    .type-filter button.active { color:var(--gold-light); background:rgba(201,146,63,0.15); }
 
-    /* Recent days chips */
-    .recent { margin:0 16px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    .recent-label { font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-right:2px; }
-    .chip { background:var(--card2); border:1.5px solid var(--border); border-radius:20px; padding:5px 12px; font-size:0.78rem; color:var(--text); cursor:pointer; font-family:'Inter',sans-serif; }
-    .chip span { color:var(--text-muted); margin-left:4px; }
-    .chip:hover { border-color:var(--gold); }
-    .chip.active { border-color:var(--gold); color:var(--gold-light); }
+    .note { margin:0 16px 10px; font-size:0.72rem; color:var(--text-muted); }
 
-    /* Summary */
-    .day-title { margin:0 16px 10px; font-family:'Tiro Devanagari Hindi',serif; font-size:1.25rem; color:var(--gold-light); }
-    .day-title small { font-family:'Inter',sans-serif; font-size:0.8rem; color:var(--text-muted); margin-left:8px; }
-    .summary { margin:0 16px 16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
-    .sum-card { min-width:0; }
-    .sum-card { background:var(--card2); border:1.5px solid var(--border); border-radius:12px; padding:14px 16px; }
-    .sum-label { font-size:0.7rem; letter-spacing:1px; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; }
-    .sum-value { font-size:1.3rem; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .sum-sub { font-size:0.75rem; color:var(--text-muted); margin-top:3px; }
-    .debit { color:var(--red); }
-    .credit { color:var(--green); }
-    .gold { color:var(--gold-light); }
+    .list { margin:0 10px 16px; background:var(--card2); border:1.5px solid var(--border); border-radius:16px; overflow:hidden; }
+    .item { display:flex; gap:10px; padding:12px 14px; border-bottom:1px solid var(--border-soft); text-decoration:none; color:inherit; }
+    .item:last-child { border-bottom:none; }
+    .item:active { background:rgba(201,146,63,0.08); }
+    .item-main { flex:1; min-width:0; }
+    .item-cust { font-weight:700; font-size:0.95rem; }
+    .item-desc { font-size:0.82rem; color:var(--text); opacity:0.85; margin-top:3px; line-height:1.4; word-break:break-word; }
+    .item-meta { font-size:0.72rem; color:var(--text-muted); margin-top:4px; }
+    .item-right { text-align:right; flex-shrink:0; }
+    .item-amt { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .item-type { font-size:0.66rem; font-weight:600; color:var(--text-muted); margin-top:1px; }
+    .item-time { font-size:0.72rem; color:var(--gold-light); margin-top:4px; white-space:nowrap; }
 
-    /* Table */
-    .table-wrap { margin:0 16px 24px; background:var(--card2); border:1.5px solid var(--border); border-radius:12px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    table { width:100%; border-collapse:collapse; font-size:0.86rem; }
-    th { text-align:left; font-size:0.7rem; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); font-weight:600; padding:12px 14px; border-bottom:1.5px solid var(--border); white-space:nowrap; background:var(--card); }
-    td { padding:11px 14px; border-bottom:1px solid rgba(90,62,27,0.5); vertical-align:top; }
-    tr:last-child td { border-bottom:none; }
-    tbody tr:hover { background:rgba(201,146,63,0.05); }
-    .right { text-align:right; }
-    .num { font-variant-numeric:tabular-nums; white-space:nowrap; }
-    .muted { color:var(--text-muted); font-size:0.78rem; }
-    .cust-link { color:var(--text); font-weight:600; text-decoration:none; }
-    .cust-link:hover { color:var(--gold-light); text-decoration:underline; }
-    .mode-badge { font-size:0.72rem; padding:2px 8px; border:1px solid var(--border); border-radius:4px; color:var(--text-muted); white-space:nowrap; }
-    tfoot td { font-weight:700; border-top:1.5px solid var(--border); background:var(--card); }
+    .empty { margin:0 12px 16px; text-align:center; padding:40px 16px; color:var(--text-muted); background:var(--card2); border:1.5px dashed var(--border); border-radius:14px; }
+    .empty b { color:var(--text); display:block; margin-bottom:6px; }
+    .loading { text-align:center; padding:50px; color:var(--text-muted); }
 
-    .empty { text-align:center; padding:50px 20px; color:var(--text-muted); }
-    .empty b { color:var(--text); display:block; margin-bottom:6px; font-size:1rem; }
-    .loading { text-align:center; padding:60px; color:var(--text-muted); }
-    .note { margin:-6px 16px 14px; font-size:0.75rem; color:var(--text-muted); }
-
-    @media (max-width:700px) {
-      .header { padding:12px 16px; }
-      .header-title { font-size:1.2rem; }
-      .header-actions .btn { font-size:0.75rem; padding:6px 12px; }
-      .summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .sum-value { font-size:1.05rem; }
-      .controls { gap:8px; }
-      .search-input { min-width:100%; order:3; }
-    }
-
+    /* Print-only table */
+    .print-only { display:none; }
     @media print {
-      body { background:#fff; color:#000; }
-      .header-actions, .tabs, .controls, .recent, .note { display:none !important; }
-      .header, .sum-card, .table-wrap { background:#fff; border-color:#999; }
-      .header-title, .day-title, .gold { color:#000; }
-      th, tfoot td { background:#eee; color:#000; }
-      td { border-color:#ccc; }
-      .cust-link { color:#000; }
+      body { background:#fff; color:#000; padding:0 !important; }
+      .topbar, .chips, .filter-row, .note, .list, .empty, .bottom-nav { display:none !important; }
+      .wrap { max-width:none; }
+      .day-title h2, .day-title p { color:#000; }
+      .sum-card { background:#fff; border-color:#999; }
+      .sum-label, .sum-sub { color:#444; }
+      .gold { color:#000; }
+      .print-only { display:block; }
+      table { width:100%; border-collapse:collapse; font-size:10.5px; }
+      th, td { border-bottom:1px solid #ccc; padding:5px 6px; text-align:left; vertical-align:top; }
+      th { background:#eee; }
+      .r { text-align:right; }
       .debit { color:#b00; } .credit { color:#070; }
     }
   </style>
 </head>
-<body>
-
-  <div class="header">
-    <div class="header-left">
-      <div class="header-logo">
-        <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+<body class="has-bottom-nav">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div class="title-block">
+          <div class="page-title">Day Book</div>
+          <div class="page-sub" id="shopNameText">Shop</div>
+        </div>
+        <button class="icon-btn" aria-label="Print" onclick="window.print()">
+          <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm-1-16H6v4h12V3z"/></svg>
+        </button>
       </div>
-      <div>
-        <div class="header-title">रोज़नामचा · Day Book</div>
-        <div class="header-sub" id="shopNameText">Shop</div>
+      <div class="tabs">
+        <button class="tab active" data-mode="dated" onclick="setMode('dated')">Bill Date<small>Sales &amp; payments of the day</small></button>
+        <button class="tab" data-mode="entered" onclick="setMode('entered')">Entered On<small>What was typed in that day</small></button>
+      </div>
+      <div class="date-row">
+        <button class="icon-btn" aria-label="Previous day" onclick="shiftDay(-1)">‹</button>
+        <input type="date" class="date-input" id="dateInput" onchange="setDate(this.value)"/>
+        <button class="icon-btn" aria-label="Next day" onclick="shiftDay(1)">›</button>
+        <button class="today-btn" onclick="setDate(todayStr())">Today</button>
       </div>
     </div>
-    <div class="header-actions">
-      <button class="btn btn-outline" onclick="window.print()">
-        <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm-1-16H6v4h12V3z"/></svg>
-        Print
-      </button>
-      <button class="btn btn-gold" onclick="location.href='dashboard.html'">
-        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
-        Dashboard
-      </button>
+
+    <div class="chips" id="recentDays"></div>
+
+    <div class="day-title" id="dayTitle"></div>
+    <div class="summary" id="summary"></div>
+
+    <div class="filter-row">
+      <div class="seg">
+        <button class="active" data-type="all" onclick="setType('all')">All</button>
+        <button data-type="debit" onclick="setType('debit')">Udhaar</button>
+        <button data-type="credit" onclick="setType('credit')">Paid</button>
+      </div>
+      <input type="search" class="search-input" id="searchInput" placeholder="Search..." oninput="render()" autocomplete="off"/>
     </div>
+
+    <div class="note" id="note"></div>
+    <div id="tableWrap"><div class="loading">Loading...</div></div>
+    <div class="print-only" id="printTable"></div>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" data-mode="dated" onclick="setMode('dated')">
-      📅 बिल की तारीख<small>इस दिन असल में कितना माल गया और कितना पैसा आया</small>
-    </button>
-    <button class="tab" data-mode="entered" onclick="setMode('entered')">
-      ✍️ एंट्री कब डाली<small>अकाउंटेंट ने इस दिन सिस्टम में कौनसी एंट्री डाली</small>
-    </button>
-  </div>
-
-  <div class="controls">
-    <div class="date-nav">
-      <button class="icon-btn" title="Pichhla din" onclick="shiftDay(-1)">‹</button>
-      <input type="date" class="date-input" id="dateInput" onchange="setDate(this.value)"/>
-      <button class="icon-btn" title="Agla din" onclick="shiftDay(1)">›</button>
-    </div>
-    <button class="btn btn-outline" onclick="setDate(todayStr())">आज</button>
-    <div class="type-filter">
-      <button class="active" data-type="all" onclick="setType('all')">All</button>
-      <button data-type="debit" onclick="setType('debit')">Debit</button>
-      <button data-type="credit" onclick="setType('credit')">Credit</button>
-    </div>
-    <input type="text" class="search-input" id="searchInput" placeholder="Customer ya item search karein..." oninput="render()"/>
-  </div>
-
-  <div class="recent" id="recentDays"></div>
-
-  <div class="day-title" id="dayTitle"></div>
-  <div class="summary" id="summary"></div>
-  <div class="note" id="note"></div>
-  <div class="table-wrap" id="tableWrap"><div class="loading">Data load ho raha hai...</div></div>
+  <nav class="bottom-nav"><div class="bottom-nav-inner">
+    <a href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Customers</a>
+    <a href="daybook.html" class="active"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>Day Book</a>
+    <a href="outstanding.html"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>Outstanding</a>
+  </div></nav>
 
   <script src="api.js"></script>
   <script>
@@ -183,31 +160,24 @@
       return '₹' + Math.abs(Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
     function pad(n) { return String(n).padStart(2, '0'); }
-    // Local (browser) date as YYYY-MM-DD
     function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
     function todayStr() { return dayKey(new Date()); }
     function parseDay(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
-    function prettyDay(s) {
-      return parseDay(s).toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
-    }
-    function shortDay(s) {
-      return parseDay(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
-    }
-    function timeStr(ts) {
-      return new Date(ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-    }
+    function prettyDay(s) { return parseDay(s).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    function shortDay(s) { return parseDay(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }); }
+    function timeStr(ts) { return new Date(ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }); }
 
     document.getElementById('shopNameText').textContent = sessionStorage.getItem('bk_shopName') || 'Shop';
 
-    // Entry id format: e_<Date.now()>[_random] — usme entry banne ka time chhupa hai
+    // Entry id format: e_<Date.now()>[_random] — the creation time is inside the id
     function createdTs(entry) {
       const m = String(entry.id || '').match(/^e_(\d{13})/);
       return m ? Number(m[1]) : null;
     }
 
-    let rows = [];          // flat list of all entries
-    let noTsCount = 0;      // entries jinke id me time nahi hai
-    let mode = 'dated';   // default: bill ki tareekh
+    let rows = [];
+    let noTsCount = 0;
+    let mode = 'dated';   // default: bill date
     let typeFilter = 'all';
     let selDate = todayStr();
 
@@ -218,10 +188,7 @@
           const ts = createdTs(e);
           if (ts === null) noTsCount++;
           rows.push({
-            customerId: c.id,
-            customerName: c.name,
-            entry: e,
-            ts,
+            customerId: c.id, customerName: c.name, entry: e, ts,
             enteredDay: ts !== null ? dayKey(new Date(ts)) : null,
             entryDay: e.date ? String(e.date).slice(0, 10) : null,
           });
@@ -238,26 +205,15 @@
     }
     function setType(t) {
       typeFilter = t;
-      document.querySelectorAll('.type-filter button').forEach(b => b.classList.toggle('active', b.dataset.type === t));
+      document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b.dataset.type === t));
       render();
     }
-    function setDate(s) {
-      if (!s) return;
-      selDate = s;
-      render();
-    }
-    function shiftDay(n) {
-      const d = parseDay(selDate);
-      d.setDate(d.getDate() + n);
-      setDate(dayKey(d));
-    }
+    function setDate(s) { if (!s) return; selDate = s; render(); }
+    function shiftDay(n) { const d = parseDay(selDate); d.setDate(d.getDate() + n); setDate(dayKey(d)); }
 
-    function particularHTML(e) {
+    function itemsText(e) {
       if (e.items && e.items.length) {
-        return e.items.map(it => {
-          const qty = it.qtyDisplay || `${it.qty ?? ''}${it.unit || ''}`;
-          return `<div>${esc(it.name)} <span class="muted">(${esc(qty)} × ₹${Number(it.rate || 0).toFixed(2)})</span></div>`;
-        }).join('');
+        return e.items.map(it => `${esc(it.name)} (${esc(it.qtyDisplay || `${it.qty ?? ''}${it.unit || ''}`)} × ₹${Number(it.rate || 0).toLocaleString('en-IN')})`).join(', ');
       }
       return esc(e.particular || '—');
     }
@@ -265,12 +221,12 @@
     function renderRecent() {
       const counts = {};
       for (const r of rows) { const d = dayOf(r); if (d) counts[d] = (counts[d] || 0) + 1; }
-      const days = Object.keys(counts).sort().reverse().slice(0, 8);
-      const el = document.getElementById('recentDays');
-      if (!days.length) { el.innerHTML = ''; return; }
-      el.innerHTML = `<span class="recent-label">हाल के दिन</span>` + days.map(d =>
+      const days = Object.keys(counts).sort().reverse().slice(0, 10);
+      document.getElementById('recentDays').innerHTML = days.map(d =>
         `<button class="chip ${d === selDate ? 'active' : ''}" onclick="setDate('${d}')">${shortDay(d)}<span>${counts[d]}</span></button>`
       ).join('');
+      const active = document.querySelector('.chip.active');
+      if (active) active.scrollIntoView({ inline: 'center', block: 'nearest' });
     }
 
     function render() {
@@ -283,77 +239,70 @@
       if (q) {
         list = list.filter(r => {
           const e = r.entry;
-          const hay = [r.customerName, e.particular, e.remarks, e.mode, ...(e.items || []).map(i => i.name)].join(' ').toLowerCase();
-          return hay.includes(q);
+          return [r.customerName, e.particular, e.remarks, e.mode, ...(e.items || []).map(i => i.name)].join(' ').toLowerCase().includes(q);
         });
       }
-      // Chronological: jis order me entry daali gayi
       list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
 
-      // Summary (filters ke baad)
-      const dr = list.filter(r => r.entry.type === 'debit').reduce((s, r) => s + Number(r.entry.amount || 0), 0);
-      const cr = list.filter(r => r.entry.type === 'credit').reduce((s, r) => s + Number(r.entry.amount || 0), 0);
-      const drN = list.filter(r => r.entry.type === 'debit').length;
-      const crN = list.filter(r => r.entry.type === 'credit').length;
+      const drs = list.filter(r => r.entry.type === 'debit'), crs = list.filter(r => r.entry.type === 'credit');
+      const dr = drs.reduce((s, r) => s + Number(r.entry.amount || 0), 0);
+      const cr = crs.reduce((s, r) => s + Number(r.entry.amount || 0), 0);
       const custN = new Set(list.map(r => r.customerId)).size;
-
       const isToday = selDate === todayStr();
+
       document.getElementById('dayTitle').innerHTML =
-        `${esc(prettyDay(selDate))}${isToday ? ' <small>आज</small>' : ''}<small>${mode === 'entered' ? 'इस दिन सिस्टम में डाली गई एंट्री' : 'इस तारीख के बिल और पेमेंट'}</small>`;
+        `<h2>${isToday ? 'Today · ' : ''}${esc(prettyDay(selDate))}</h2><p>${mode === 'entered' ? 'Entries typed into the system on this day' : 'Bills and payments dated this day'}</p>`;
 
       document.getElementById('summary').innerHTML = `
-        <div class="sum-card"><div class="sum-label">Total Debit (Udhaar)</div><div class="sum-value debit">${fmt(dr)}</div><div class="sum-sub">${drN} entries</div></div>
-        <div class="sum-card"><div class="sum-label">Total Credit (Payment)</div><div class="sum-value credit">${fmt(cr)}</div><div class="sum-sub">${crN} entries</div></div>
-        <div class="sum-card"><div class="sum-label">Net (Debit − Credit)</div><div class="sum-value ${dr - cr > 0 ? 'debit' : dr - cr < 0 ? 'credit' : 'gold'}">${dr - cr < 0 ? '−' : ''}${fmt(dr - cr)}</div><div class="sum-sub">${dr - cr > 0 ? 'Udhaar badha' : dr - cr < 0 ? 'Payment zyada aaya' : 'Barabar'}</div></div>
-        <div class="sum-card"><div class="sum-label">Entries</div><div class="sum-value gold">${list.length}</div><div class="sum-sub">${custN} customers</div></div>
-      `;
+        <div class="sum-card"><div class="sum-label">Udhaar given</div><div class="sum-value debit">${fmt(dr)}</div><div class="sum-sub">${drs.length} entries</div></div>
+        <div class="sum-card"><div class="sum-label">Payment received</div><div class="sum-value credit">${fmt(cr)}</div><div class="sum-sub">${crs.length} entries</div></div>
+        <div class="sum-card"><div class="sum-label">Net</div><div class="sum-value ${dr - cr > 0 ? 'debit' : dr - cr < 0 ? 'credit' : 'gold'}">${dr - cr < 0 ? '−' : ''}${fmt(dr - cr)}</div><div class="sum-sub">${dr - cr > 0 ? 'Udhaar went up' : dr - cr < 0 ? 'More payment came in' : 'Even'}</div></div>
+        <div class="sum-card"><div class="sum-label">Entries</div><div class="sum-value gold">${list.length}</div><div class="sum-sub">${custN} customers</div></div>`;
 
-      document.getElementById('note').textContent =
-        mode === 'entered'
-          ? `ध्यान दें: एडिट की गई एंट्री अपने पहली बार डाले जाने वाले दिन पर ही दिखेगी।${noTsCount ? ` ${noTsCount} पुरानी एंट्री में डालने का समय नहीं है, वो यहाँ नहीं दिखेंगी।` : ''}`
-          : '';
+      document.getElementById('note').textContent = mode === 'entered'
+        ? `Edited entries show on the day they were first entered.${noTsCount ? ` ${noTsCount} old entries have no entry time and are not shown here.` : ''}`
+        : '';
 
       const wrap = document.getElementById('tableWrap');
+      const printWrap = document.getElementById('printTable');
       if (!list.length) {
-        const why = dayRows.length ? 'फ़िल्टर / सर्च से कोई एंट्री मैच नहीं हुई।' :
-          (mode === 'entered' ? 'इस दिन सिस्टम में कोई एंट्री नहीं डाली गई।' : 'इस तारीख का कोई बिल या पेमेंट नहीं है।');
-        wrap.innerHTML = `<div class="empty"><b>कोई एंट्री नहीं</b>${why}${!dayRows.length ? ' ऊपर "हाल के दिन" में से कोई दिन चुनें।' : ''}</div>`;
+        const why = dayRows.length ? 'No entry matches the filter / search.'
+          : (mode === 'entered' ? 'Nothing was entered into the system on this day.' : 'No bill or payment on this date.');
+        wrap.innerHTML = `<div class="empty"><b>No entries</b>${why}${!dayRows.length ? ' Pick a day from the chips above.' : ''}</div>`;
+        printWrap.innerHTML = '';
         return;
       }
 
-      const otherHead = mode === 'entered' ? 'बिल की तारीख' : 'कब डाली';
-      const body = list.map((r, i) => {
-        const e = r.entry;
+      wrap.innerHTML = `<div class="list">${list.map(r => {
+        const e = r.entry, isDr = e.type === 'debit';
         const other = mode === 'entered'
-          ? (r.entryDay ? shortDay(r.entryDay) : '—')
-          : (r.ts ? `${shortDay(r.enteredDay)}, ${timeStr(r.ts)}` : '—');
-        const remarks = e.remarks ? `<div class="muted">${esc(e.remarks)}</div>` : '';
-        return `<tr>
-          <td class="muted num">${i + 1}</td>
-          ${mode === 'entered' ? `<td class="num">${r.ts ? timeStr(r.ts) : '—'}</td>` : ''}
-          <td><a class="cust-link" href="customer.html?id=${encodeURIComponent(r.customerId)}">${esc(r.customerName)}</a></td>
-          <td>${particularHTML(e)}${remarks}</td>
-          <td><span class="mode-badge">${esc(e.mode || '—')}</span></td>
-          <td class="num muted">${other}</td>
-          <td class="right num debit">${e.type === 'debit' ? fmt(e.amount) : ''}</td>
-          <td class="right num credit">${e.type === 'credit' ? fmt(e.amount) : ''}</td>
-        </tr>`;
-      }).join('');
+          ? `Bill date: ${r.entryDay ? shortDay(r.entryDay) : '—'}`
+          : (r.ts ? `Entered: ${shortDay(r.enteredDay)}, ${timeStr(r.ts)}` : '');
+        const meta = [e.mode, other, e.remarks].filter(Boolean).map(esc).join(' · ');
+        return `<a class="item" href="customer.html?id=${encodeURIComponent(r.customerId)}">
+          <div class="item-main">
+            <div class="item-cust">${esc(r.customerName)}</div>
+            <div class="item-desc">${itemsText(e)}</div>
+            ${meta ? `<div class="item-meta">${meta}</div>` : ''}
+          </div>
+          <div class="item-right">
+            <div class="item-amt ${isDr ? 'debit' : 'credit'}">${fmt(e.amount)}</div>
+            <div class="item-type">${isDr ? 'Udhaar' : 'Paid'}</div>
+            ${mode === 'entered' && r.ts ? `<div class="item-time">${timeStr(r.ts)}</div>` : ''}
+          </div>
+        </a>`;
+      }).join('')}</div>`;
 
-      const lead = mode === 'entered' ? 5 : 4;
-      wrap.innerHTML = `<table>
-        <thead><tr>
-          <th>#</th>
-          ${mode === 'entered' ? '<th>डालने का समय</th>' : ''}
-          <th>Customer</th><th>Particular</th><th>Mode</th><th>${otherHead}</th>
-          <th class="right">Debit</th><th class="right">Credit</th>
-        </tr></thead>
-        <tbody>${body}</tbody>
-        <tfoot><tr>
-          <td colspan="${lead + 1}" class="right">Total</td>
-          <td class="right num debit">${fmt(dr)}</td>
-          <td class="right num credit">${fmt(cr)}</td>
-        </tr></tfoot>
+      printWrap.innerHTML = `<table>
+        <thead><tr><th>#</th>${mode === 'entered' ? '<th>Time</th>' : ''}<th>Customer</th><th>Particular</th><th>Mode</th><th>${mode === 'entered' ? 'Bill date' : 'Entered'}</th><th class="r">Udhaar</th><th class="r">Paid</th></tr></thead>
+        <tbody>${list.map((r, i) => {
+          const e = r.entry;
+          return `<tr><td>${i + 1}</td>${mode === 'entered' ? `<td>${r.ts ? timeStr(r.ts) : '—'}</td>` : ''}
+            <td>${esc(r.customerName)}</td><td>${itemsText(e)}${e.remarks ? ` — ${esc(e.remarks)}` : ''}</td><td>${esc(e.mode || '—')}</td>
+            <td>${mode === 'entered' ? (r.entryDay ? shortDay(r.entryDay) : '—') : (r.ts ? `${shortDay(r.enteredDay)} ${timeStr(r.ts)}` : '—')}</td>
+            <td class="r debit">${e.type === 'debit' ? fmt(e.amount) : ''}</td><td class="r credit">${e.type === 'credit' ? fmt(e.amount) : ''}</td></tr>`;
+        }).join('')}</tbody>
+        <tfoot><tr><td colspan="${mode === 'entered' ? 6 : 5}" class="r"><b>Total</b></td><td class="r debit"><b>${fmt(dr)}</b></td><td class="r credit"><b>${fmt(cr)}</b></td></tr></tfoot>
       </table>`;
     }
 
@@ -361,15 +310,15 @@
       try {
         const data = await apiGetData();
         buildRows(data.customers || []);
-        // Aaj kuch nahi hai to sabse recent din dikhao
         if (!rows.some(r => dayOf(r) === selDate)) {
-          const days = rows.map(dayOf).filter(Boolean).sort();
+          const today = todayStr();
+          const days = rows.map(dayOf).filter(d => d && d <= today).sort();
           if (days.length) selDate = days[days.length - 1];
         }
         render();
       } catch (err) {
         console.error(err);
-        document.getElementById('tableWrap').innerHTML = `<div class="empty"><b>Data load nahi hua</b>Page refresh karein ya dobara login karein.</div>`;
+        document.getElementById('tableWrap').innerHTML = `<div class="empty"><b>Could not load data</b>Refresh the page or log in again.</div>`;
       }
     }
     init();

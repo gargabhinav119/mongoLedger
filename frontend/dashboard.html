@@ -163,10 +163,30 @@
         <div>Save backup<small>Full data backup on server</small></div>
       </button>
       <div class="sheet-divider"></div>
+      <button class="sheet-item" onclick="closeSheets(); openAdmin()">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 6h2v2h-2V7zm0 4h2v6h-2v-6z"/></svg>
+        <div>Admin</div>
+      </button>
       <button class="sheet-item danger" onclick="doLogout()">
         <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
         <div>Logout</div>
       </button>
+    </div>
+  </div>
+
+  <!-- Admin: erase all data -->
+  <div class="sheet-overlay" id="adminModal" onclick="sheetBgClose(event)">
+    <div class="bsheet">
+      <div class="bsheet-grip"></div>
+      <div class="bsheet-title">Admin</div>
+      <div class="confirm-text">To confirm, type the secret word below.</div>
+      <div class="sheet-form">
+        <input class="form-input" type="password" id="adminWord" placeholder="Type the secret word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/>
+        <div class="sheet-actions">
+          <button class="btn btn-outline" onclick="closeAdmin()">Cancel</button>
+          <button class="btn btn-gold" id="adminBtn" onclick="confirmEraseAll()">OK</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -574,6 +594,39 @@
       sessionStorage.removeItem('bk_shopName');
       sessionStorage.removeItem('bk_auth');
       window.location.href='index.html';
+    }
+
+    // ── ADMIN: ERASE ALL DATA ─────────────────────────
+    // Secret confirm word, kept base64 so it is not plainly visible in source.
+    const ERASE_WORD = atob('eWVzaHU=');
+    function openAdmin() {
+      document.getElementById('adminWord').value = '';
+      openSheet('adminModal');
+      setTimeout(() => document.getElementById('adminWord').focus(), 250);
+    }
+    function closeAdmin() { document.getElementById('adminModal').classList.remove('open'); }
+
+    async function confirmEraseAll() {
+      const btn = document.getElementById('adminBtn');
+      if (btn.disabled) return;
+      const typed = document.getElementById('adminWord').value.trim().toLowerCase();
+      if (typed !== ERASE_WORD) {
+        showToast('Wrong word', true);
+        return;
+      }
+      btn.disabled = true;
+      const backup = appData.customers;
+      try {
+        appData = { customers: [] };
+        await apiSaveData(appData);
+        closeAdmin();
+        renderCustomers();
+        showToast('Done');
+      } catch (e) {
+        appData = { customers: backup };
+        showToast('Failed, nothing changed', true);
+      }
+      btn.disabled = false;
     }
 
     // ── TOAST ─────────────────────────────────────────
